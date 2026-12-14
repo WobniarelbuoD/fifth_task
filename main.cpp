@@ -15,6 +15,9 @@ using namespace std;
 int getNumber();
 int getPositiveNumber();
 int getNumberInRange(int min, int max);
+int countRows(ifstream &file);
+bool getData(MenuItem* &menuList, int &menuSize);
+bool checkRow(string line, MenuItem &item);
 
 
 //Main
@@ -22,6 +25,21 @@ int main() {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
 #endif
+
+    MenuItem* menuList = nullptr;
+    int menuSize = 0;
+
+    if (!getData(menuList, menuSize)) {
+        return 0;
+    }
+
+    cout << "Patiekalu skaicius: " << menuSize << endl;
+
+    for (int i = 0; i < menuSize; i++) {
+        cout << menuList[i].getName() << " - " << menuList[i].getPrice() << " EUR" << endl;
+    }
+
+    delete[] menuList;
 
     return 0;
 }
@@ -69,3 +87,86 @@ int getNumberInRange(int min, int max) {
     return number;
 }
 
+int countRows(ifstream &file) {
+    string line;
+    int count = 0;
+
+    while (getline(file, line)) {
+        count++;
+    }
+
+    return count;
+}
+
+bool getData(MenuItem* &menuList, int &menuSize) {
+    ifstream file("meniu.txt");
+
+    if (!file.is_open()) {
+        cout << "Nepavyko atidaryti meniu failo." << endl;
+        return false;
+    }
+
+    string line;
+    getline(file, line);
+
+    menuSize = countRows(file);
+
+    if (menuSize == 0) {
+        cout << "Meniu nera patiekalu." << endl;
+        return false;
+    }
+
+    file.clear();
+    file.seekg(0);
+    getline(file, line);
+
+    menuList = new MenuItem[menuSize];
+
+    for (int i = 0; i < menuSize; i++) {
+        if (!getline(file, line) || !checkRow(line, menuList[i])) {
+            cout << "Neteisingas failo formatas eiluteje: " << i + 2 << endl;
+
+            delete[] menuList;
+            menuList = nullptr;
+            menuSize = 0;
+
+            return false;
+        }
+    }
+
+    file.close();
+
+    return true;
+}
+
+bool checkRow(string line, MenuItem &item) {
+    stringstream data(line);
+    string name;
+    string priceText;
+    double price;
+
+    if (!getline(data, name, ',') || !getline(data, priceText)) {
+        return false;
+    }
+
+    if (name.empty()) {
+        return false;
+    }
+
+    stringstream priceStream(priceText);
+
+    if (!(priceStream >> price) || price <= 0) {
+        return false;
+    }
+
+    priceStream >> ws;
+
+    if (!priceStream.eof()) {
+        return false;
+    }
+
+    item.setName(name);
+    item.setPrice(price);
+
+    return true;
+}
