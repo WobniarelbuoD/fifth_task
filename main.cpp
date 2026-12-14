@@ -18,6 +18,8 @@ int getNumberInRange(int min, int max);
 int countRows(ifstream &file);
 bool getData(MenuItem* &menuList, int &menuSize);
 bool checkRow(string line, MenuItem &item);
+void showMenu(const MenuItem* menuList, int menuSize);
+void takeOrder(const MenuItem* menuList, int menuSize, int* quantities);
 
 
 //Main
@@ -33,12 +35,9 @@ int main() {
         return 0;
     }
 
-    cout << "Patiekalu skaicius: " << menuSize << endl;
-
-    for (int i = 0; i < menuSize; i++) {
-        cout << menuList[i].getName() << " - " << menuList[i].getPrice() << " EUR" << endl;
-    }
-
+    int* quantities = new int[menuSize]();
+    takeOrder(menuList, menuSize, quantities);
+    delete[] quantities;
     delete[] menuList;
 
     return 0;
@@ -169,4 +168,33 @@ bool checkRow(string line, MenuItem &item) {
     item.setPrice(price);
 
     return true;
+}
+
+void showMenu(const MenuItem* menuList, int menuSize) {
+    cout << "--- Pusryciu meniu ---" << endl;
+    cout << fixed << setprecision(2);
+
+    for (int i = 0; i < menuSize; i++) {
+        cout << i + 1 << ". " << menuList[i].getName() << " - " << menuList[i].getPrice() << " EUR" << endl;
+    }
+
+    cout << "0. Baigti uzsakyma" << endl;
+}
+
+void takeOrder(const MenuItem* menuList, int menuSize, int* quantities) {
+    while (true) {
+        showMenu(menuList, menuSize);
+        cout << "\nPasirinkite patiekala: ";
+        int choice = getNumberInRange(0, menuSize);
+
+        if (choice == 0) {
+            break;
+        }
+
+        cout << "Pasirinkta: " << menuList[choice - 1].getName() << endl;
+        cout << "Iveskite porciju kieki: ";
+        int quantity = getPositiveNumber();
+        quantities[choice - 1] += quantity;
+        cout << "Patiekalas pridetas prie uzsakymo." << endl;
+    }
 }
